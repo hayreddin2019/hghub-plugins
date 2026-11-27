@@ -27,6 +27,19 @@ function entry(meta, file) {
   return item;
 }
 
+// Hosts resolve relative plugin URLs against the final list URL directory.
+// Lists under subs/ are one level deeper than manifest.json, so their entries
+// need an extra ../ to reach plugins/.
+function nested(list) {
+  return {
+    ...list,
+    plugins: list.plugins.map((p) => ({
+      ...p,
+      url: '../' + p.url,
+    })),
+  };
+}
+
 function writeJson(file, data) {
   fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n', 'utf8');
 }
@@ -67,8 +80,8 @@ const lists = {
 
 fs.mkdirSync(path.join(root, 'subs'), { recursive: true });
 writeJson(path.join(root, 'manifest.json'), lists.all);
-writeJson(path.join(root, 'subs', 'all.json'), lists.all);
-writeJson(path.join(root, 'subs', 'vod.json'), lists.vod);
-writeJson(path.join(root, 'subs', '18.json'), lists.adult);
+writeJson(path.join(root, 'subs', 'all.json'), nested(lists.all));
+writeJson(path.join(root, 'subs', 'vod.json'), nested(lists.vod));
+writeJson(path.join(root, 'subs', '18.json'), nested(lists.adult));
 
 console.log('all', all.length, 'vod', vod.length, '18', adult.length);
